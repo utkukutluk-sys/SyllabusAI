@@ -22,21 +22,6 @@ namespace Syllabus.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("CourseStudent", b =>
-                {
-                    b.Property<int>("CoursesCourseId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StudentsStudentId")
-                        .HasColumnType("int");
-
-                    b.HasKey("CoursesCourseId", "StudentsStudentId");
-
-                    b.HasIndex("StudentsStudentId");
-
-                    b.ToTable("CourseStudent");
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -251,14 +236,33 @@ namespace Syllabus.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("InstructorId")
-                        .HasColumnType("int");
-
                     b.HasKey("CourseId");
 
-                    b.HasIndex("InstructorId");
-
                     b.ToTable("Courses");
+                });
+
+            modelBuilder.Entity("Syllabus.Core.Entities.Enrollment", b =>
+                {
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SectionType")
+                        .HasColumnType("int");
+
+                    b.HasKey("StudentId", "SectionId");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("StudentId", "CourseId", "SectionType")
+                        .IsUnique();
+
+                    b.ToTable("Enrollments");
                 });
 
             modelBuilder.Entity("Syllabus.Core.Entities.Instructor", b =>
@@ -290,6 +294,36 @@ namespace Syllabus.Data.Migrations
                     b.ToTable("Instructors");
                 });
 
+            modelBuilder.Entity("Syllabus.Core.Entities.Section", b =>
+                {
+                    b.Property<int>("SectionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SectionId"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InstructorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SectionNo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SectionType")
+                        .HasColumnType("int");
+
+                    b.HasKey("SectionId");
+
+                    b.HasIndex("InstructorId");
+
+                    b.HasIndex("CourseId", "SectionNo")
+                        .IsUnique();
+
+                    b.ToTable("Sections");
+                });
+
             modelBuilder.Entity("Syllabus.Core.Entities.Student", b =>
                 {
                     b.Property<int>("StudentId")
@@ -317,21 +351,6 @@ namespace Syllabus.Data.Migrations
                     b.HasKey("StudentId");
 
                     b.ToTable("Students");
-                });
-
-            modelBuilder.Entity("CourseStudent", b =>
-                {
-                    b.HasOne("Syllabus.Core.Entities.Course", null)
-                        .WithMany()
-                        .HasForeignKey("CoursesCourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Syllabus.Core.Entities.Student", null)
-                        .WithMany()
-                        .HasForeignKey("StudentsStudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -385,20 +404,62 @@ namespace Syllabus.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Syllabus.Core.Entities.Course", b =>
+            modelBuilder.Entity("Syllabus.Core.Entities.Enrollment", b =>
                 {
+                    b.HasOne("Syllabus.Core.Entities.Section", "Section")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Syllabus.Core.Entities.Student", "Student")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Section");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Syllabus.Core.Entities.Section", b =>
+                {
+                    b.HasOne("Syllabus.Core.Entities.Course", "Course")
+                        .WithMany("Sections")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Syllabus.Core.Entities.Instructor", "Instructor")
-                        .WithMany("InstructorCourses")
+                        .WithMany("Sections")
                         .HasForeignKey("InstructorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Course");
+
                     b.Navigation("Instructor");
+                });
+
+            modelBuilder.Entity("Syllabus.Core.Entities.Course", b =>
+                {
+                    b.Navigation("Sections");
                 });
 
             modelBuilder.Entity("Syllabus.Core.Entities.Instructor", b =>
                 {
-                    b.Navigation("InstructorCourses");
+                    b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("Syllabus.Core.Entities.Section", b =>
+                {
+                    b.Navigation("Enrollments");
+                });
+
+            modelBuilder.Entity("Syllabus.Core.Entities.Student", b =>
+                {
+                    b.Navigation("Enrollments");
                 });
 #pragma warning restore 612, 618
         }

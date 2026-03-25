@@ -17,6 +17,8 @@ namespace Syllabus.Data.Repositories
         private IRepository<Student> _students;
         private IRepository<Instructor> _instructors;
         private IRepository<Course> _courses;
+        private IRepository<Section> _sections;
+        private IRepository<Enrollment> _enrollments;
 
         public UnitOfWork(SyllabusDbContext dbcontext)
         {
@@ -29,8 +31,10 @@ namespace Syllabus.Data.Repositories
         public IRepository<Instructor> InstructorRepository => _instructors ??= new Repository<Instructor>(_dbcontext);
 
         public IRepository<Course> CourseRepository => _courses ??= new Repository<Course>(_dbcontext);
+        public IRepository<Section> SectionRepository => _sections ??= new Repository<Section>(_dbcontext);
+        public IRepository<Enrollment> EnrollmentRepository => _enrollments ??= new Repository<Enrollment>(_dbcontext);
 
-        
+
 
         public async Task ExecuteInTransactionAsync(Func<Task> action)
         {

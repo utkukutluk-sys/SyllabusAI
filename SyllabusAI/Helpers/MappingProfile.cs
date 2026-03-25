@@ -10,6 +10,9 @@ namespace SyllabusAI.Helpers
         CreateMap<Student, StudentDto>().ReverseMap();
         CreateMap<Instructor, InstructorDto>().ReverseMap();
         CreateMap<Course, CourseDto>().ReverseMap();
+        CreateMap<Section, SectionDto>().ReverseMap();
+        CreateMap<Enrollment, EnrollmentDto>().ReverseMap();
+
 
         }
         

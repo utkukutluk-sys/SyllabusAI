@@ -13,7 +13,6 @@ namespace Syllabus.Core.Entities
         public string InstructorSurname { get; set; }
         public string InstructorEmail { get; set; }
         public string InstructorPassword { get; set; }
-
-        public ICollection<Course> InstructorCourses { get; set; }
+        public ICollection<Section> Sections { get; set; }
     }
 }

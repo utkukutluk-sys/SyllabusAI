@@ -13,6 +13,7 @@ namespace Syllabus.Core.Entities
         public string StudentSurname { get; set; }
         public string StudentEmail { get; set; }
         public string StudentPassword { get; set; }
-        public ICollection<Course> Courses { get; set; }
+        public ICollection<Enrollment> Enrollments { get; set; }
+
     }
 }

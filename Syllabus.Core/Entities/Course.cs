@@ -11,8 +11,7 @@ namespace Syllabus.Core.Entities
         public int CourseId { get; set; }
         public string CourseName { get; set; }
         public string CourseCode { get; set; }
-        public ICollection<Student> Students { get; set; }
-        public int InstructorId { get; set; }
-        public Instructor Instructor { get; set; }
+        public ICollection<Section> Sections { get; set; }
+     
     }
 }
